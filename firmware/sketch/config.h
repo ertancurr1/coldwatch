@@ -8,7 +8,7 @@
 #define FW_VERSION  "1.0.0"
 
 // ---- Broker (EMQX Cloud Serverless). Host name comes from the deployment page. ----
-#define MQTT_HOST   "CHANGE-ME.emqxsl.com"
+#define MQTT_HOST   "o4fecd1b.aka.eu-central-1.emqxsl.com"
 #define MQTT_PORT   8883              // MQTT over TLS only
 #define MQTT_USER   DEVICE_ID         // one credential per device
 // The password is NOT here. Either type it in the Serial Monitor at boot
