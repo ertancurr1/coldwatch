@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ColdWatch</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ColdWatch</h1>
+  <nav id="devices" aria-label="Fridge"></nav>
+  <p id="link" class="link" role="status"></p>
+</header>
+<main>
+  <section class="now" aria-label="Current state">
+    <div class="reading">
+      <p class="label">Cabinet temperature</p>
+      <p class="temp"><span id="temp">–</span><small> °C</small></p>
+      <p id="verdict" class="verdict"></p>
+      <div class="scale" aria-hidden="true"><i class="safe"></i><i id="needle" class="needle"></i>
+        <span style="left:20%">2</span><span style="left:80%">8</span></div>
+      <p id="age" class="muted"></p>
+    </div>
+    <div class="cooling">
+      <p class="label">Cooling</p>
+      <p id="coolState" class="state">–</p>
+      <div id="modes" class="modes" role="group" aria-label="Cooling mode">
+        <button data-mode="AUTO">Auto</button><button data-mode="ON">On</button><button data-mode="OFF">Off</button>
+      </div>
+      <p id="coolNote" class="muted" role="status"></p>
+    </div>
+    <div class="alerts">
+      <p class="label">Alerts</p>
+      <ul id="alerts"></ul>
+    </div>
+  </section>
+
+  <section aria-label="History">
+    <div class="bar">
+      <h2>History</h2>
+      <div id="range" class="modes" role="group" aria-label="Time range">
+        <button data-h="1">1 h</button><button data-h="6">6 h</button><button data-h="24">24 h</button><button data-h="168">7 d</button>
+      </div>
+      <a id="csv" href="#">Download CSV</a>
+    </div>
+    <div class="charts" id="charts"></div>
+  </section>
+</main>
+<script src="/chart.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
