@@ -1,0 +1,6 @@
+# Wokwi Library List
+MQTT
+DHT sensor library
+Adafruit Unified Sensor
+ArduinoJson
+LiquidCrystal I2C
