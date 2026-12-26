@@ -46,8 +46,10 @@ export function createWeb({ cfg, db, core }) {
   });
 
   app.get('/api/stats', device, (req, res) => {
-    const since = now() - 24 * 3600;
-    res.json(Object.fromEntries(Object.keys(METRICS).map((m) => [m, db.stats(req.device, m, since)])));
+    const until = now(), since = until - 24 * 3600;
+    const stats = Object.fromEntries(Object.keys(METRICS).map((m) => [m, db.stats(req.device, m, since)]));
+    stats.temperatureExposure = db.exposure(req.device, since, until);
+    res.json(stats);
   });
 
   app.get('/api/alerts', device, (req, res) => res.json(db.alerts(req.device)));

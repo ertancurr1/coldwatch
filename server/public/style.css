@@ -53,6 +53,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--series); outlin
 .chart dl { display: flex; gap: 22px; margin: 8px 0 10px; font-size: 14px; font-variant-numeric: tabular-nums; }
 .chart dt { color: var(--muted); font-size: 12px; }
 .chart dd { margin: 0; font-weight: 600; }
+.exposure { color: var(--muted); font-size: 13px; margin: 0 0 10px; font-variant-numeric: tabular-nums; }
+.exposure.bad { color: var(--bad); font-weight: 600; }
 .plot { position: relative; height: 190px; }
 @media (max-width: 860px) {
   .now, .charts { grid-template-columns: minmax(0, 1fr); }

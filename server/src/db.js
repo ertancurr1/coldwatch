@@ -29,6 +29,20 @@ export function openDb(file) {
     insert: db.prepare('INSERT OR IGNORE INTO readings (device, metric, ts, received, value, boot, seq) VALUES (?,?,?,?,?,?,?)'),
     latest: db.prepare('SELECT value, ts FROM readings WHERE device=? AND metric=? ORDER BY ts DESC LIMIT 1'),
     stats: db.prepare('SELECT MIN(value) AS min, MAX(value) AS max, AVG(value) AS avg, COUNT(*) AS n FROM readings WHERE device=? AND metric=? AND ts>=?'),
+    // Estimate elapsed time from adjacent temperature readings, not from the number of samples.
+    exposure: db.prepare(`WITH samples AS (
+      SELECT ts, MAX(CASE WHEN value < 2 OR value > 8 THEN 1 ELSE 0 END) AS outside
+      FROM readings WHERE device=? AND metric='temperature' AND ts>=? AND ts<=?
+      GROUP BY ts
+    ), intervals AS (
+      SELECT ts, outside, LEAD(ts) OVER (ORDER BY ts) AS next_ts FROM samples
+    ), covered AS (
+      SELECT outside, next_ts - MAX(ts, ?) AS seconds
+      FROM intervals WHERE next_ts - ts BETWEEN 1 AND 35
+    )
+    SELECT COALESCE(SUM(seconds * outside), 0) AS outsideSeconds,
+           COALESCE(SUM(seconds), 0) AS observedSeconds
+    FROM covered WHERE seconds > 0`),
     history: db.prepare(`SELECT CAST(ts/? AS INTEGER)*? AS t, AVG(value) AS avg, MIN(value) AS min, MAX(value) AS max
                          FROM readings WHERE device=? AND metric=? AND ts>=? GROUP BY t ORDER BY t`),
     devices: db.prepare('SELECT DISTINCT device FROM readings ORDER BY device'),
@@ -46,6 +60,8 @@ export function openDb(file) {
     addReading: (r, received) => q.insert.run(r.device, r.metric, r.ts, received, r.value, r.boot, r.seq).changes === 1,
     latest: (d, m) => q.latest.get(d, m) ?? null,
     stats: (d, m, since) => q.stats.get(d, m, since),
+    // The 35-second gap limit matches the dashboard's short-gap tolerance.
+    exposure: (d, since, until) => q.exposure.get(d, since - 35, until, since),
     history: (d, m, since, bucket) => q.history.all(bucket, bucket, d, m, since),
     devices: () => q.devices.all().map((r) => r.device),
     raw: (d, since) => q.raw.iterate(d, since),

@@ -41,6 +41,7 @@ function buildCharts() {
     box.innerHTML = `<h3><span>${info.name}</span><span data-now></span></h3>
       <dl aria-label="Last 24 hours">${m === 'door' ? '<div><dt>open, 24 h</dt><dd data-avg></dd></div>' :
         '<div><dt>min 24 h</dt><dd data-min></dd></div><div><dt>average 24 h</dt><dd data-avg></dd></div><div><dt>max 24 h</dt><dd data-max></dd></div>'}</dl>
+      ${m === 'temperature' ? '<p class="exposure" data-exposure>Time outside 2–8 °C (24 h): –</p>' : ''}
       <div class="plot"><canvas role="img" aria-label="${info.name} history"></canvas></div>`;
     $('charts').append(box);
     const chart = new Chart(box.querySelector('canvas'), {
@@ -120,7 +121,15 @@ async function loadHistory() {
 }
 async function loadStats() {
   if (!current) return;
+  const id = current;
   const s = await api(`/api/stats?${q()}`);
+  if (id !== current) return;
+  const exposure = charts.temperature.box.querySelector('[data-exposure]');
+  const e = s.temperatureExposure;
+  exposure.textContent = e && e.observedSeconds > 0
+    ? `Time outside 2–8 °C (24 h): ${(e.outsideSeconds / 60).toFixed(1)} min · coverage: ${(e.observedSeconds / 3600).toFixed(2)} h / 24 h`
+    : 'Time outside 2–8 °C (24 h): no measured intervals';
+  exposure.classList.toggle('bad', Boolean(e?.outsideSeconds));
   for (const [m, { box }] of Object.entries(charts)) {
     const put = (k, v) => { const e = box.querySelector(`[data-${k}]`); if (e) e.textContent = v; };
     if (m === 'door') put('avg', s[m].avg == null ? '–' : `${(s[m].avg * 100).toFixed(1)} % of records`);
@@ -146,7 +155,13 @@ function render() {
   $('devices').replaceChildren(...snap.devices.map((d) => {
     const b = document.createElement('button');
     b.textContent = d.id; b.setAttribute('aria-pressed', d.id === current);
-    b.onclick = () => { current = d.id; pending = null; render(); refresh(); };
+    b.onclick = () => {
+      current = d.id; pending = null;
+      const exposure = charts.temperature.box.querySelector('[data-exposure]');
+      exposure.textContent = 'Time outside 2–8 °C (24 h): –';
+      exposure.classList.remove('bad');
+      render(); refresh();
+    };
     return b;
   }));
   const d = device();
