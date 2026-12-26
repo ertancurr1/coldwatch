@@ -40,17 +40,17 @@ Open http://127.0.0.1:3000, login `demo` / `demo-dashboard`. This starts a local
 
 ## What is where
 
-| Path | Content |
-|---|---|
-| `firmware/sketch/sketch.ino` | control task, Wi-Fi, TLS, MQTT |
-| `firmware/sketch/control.h` | edge rules: thermostat, alarms, failsafe |
-| `firmware/sketch/sample_buffer.h` | 3-hour buffer for outages |
-| `firmware/sketch/fridge_model.h` | physics that make the simulated sensor realistic |
-| `firmware/sketch/diagram.json` | Wokwi wiring |
-| `server/src` | MQTT intake, SQLite, alerts, web API |
-| `server/public` | dashboard |
-| `server/tools` | demo, second node, broker check |
-| `docs` | MQTT contract, broker setup, deployment, test and demo script |
+| Path                              | Content                                          |
+| --------------------------------- | ------------------------------------------------ |
+| `firmware/sketch/sketch.ino`      | control task, Wi-Fi, TLS, MQTT                   |
+| `firmware/sketch/control.h`       | edge rules: thermostat, alarms, failsafe         |
+| `firmware/sketch/sample_buffer.h` | 3-hour buffer for outages                        |
+| `firmware/sketch/fridge_model.h`  | physics that make the simulated sensor realistic |
+| `firmware/sketch/diagram.json`    | Wokwi wiring                                     |
+| `server/src`                      | MQTT intake, SQLite, alerts, web API             |
+| `server/public`                   | dashboard                                        |
+| `server/tools`                    | demo, second node, broker check                  |
+| `docs`                            | MQTT contract, broker setup, deployment          |
 
 ## Tests
 
@@ -58,7 +58,3 @@ Open http://127.0.0.1:3000, login `demo` / `demo-dashboard`. This starts a local
 g++ -std=c++17 -o t firmware/test/test_logic.cpp && ./t     # edge logic
 cd server && npm test                                       # server, end to end
 ```
-
-## Secrets
-
-Passwords and tokens live only in `server/.env` or `firmware/sketch/secrets.h`. Both are git-ignored. If one is ever committed, change it at the broker; deleting the commit is not enough.
