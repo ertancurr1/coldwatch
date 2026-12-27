@@ -19,7 +19,7 @@ npm install
 npm run demo
 ```
 
-Open http://127.0.0.1:3000, login `demo` / `demo-dashboard`. This starts a local broker, two software fridges and 24 h of **simulated** history.
+Open http://127.0.0.1:3000, login `lunacurri` / `lunacurri123`. This starts a local broker, two software fridges and 24 h of **simulated** history.
 
 ## Full setup
 
